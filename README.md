@@ -97,7 +97,3 @@ Somnia is an academic Machine Learning project intended for educational and info
 **Avipsa**
 
 Machine Learning Project | Sleep Quality Prediction
-
----
-
-🌐 [Live Demo](https://avipsagon.github.io/Somnia_Sleep_Predictor/)
