@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Somnia - Understand Your Sleep</title>
+<meta name="claude:search" content="Somnia is a dark-mode sleep quality predictor. Enter age, occupation, body weight category, sleep duration, daily steps, stress and activity, press Predict, and get a sleep quality score out of 10 plus a bar graph of every result recorded. Teal and navy health-app look.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0B1B30;--wash:#12404A;--surface:#142D4E;--ink:#F1F4F5;--muted:#A9BCCB;--line:rgba(241,244,245,.14);--accent:#5DB8BD;--teal:#247C83;--soft:#A9C9C6;--tint:#1B3A5E;--field:#0F2441;color-scheme:dark;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg) linear-gradient(180deg,var(--wash) 0,var(--bg) 420px) no-repeat;color:var(--ink);font:500 15px/1.55 Manrope,system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:8px}
+.wrap{max-width:1120px;margin:0 auto;padding:16px}
+.bar{display:flex;align-items:center;gap:10px;background:var(--surface);border-radius:999px;padding:8px 18px;box-shadow:0 8px 28px rgba(0,0,0,.3);font-weight:800;font-size:19px;letter-spacing:-.01em}
+.bar small{font-weight:500;font-size:12.5px;color:var(--muted);letter-spacing:0;margin-left:4px}
+h1{font-size:clamp(36px,6vw,60px);line-height:1.03;letter-spacing:-.03em;margin:40px 0 12px;font-weight:800;max-width:14ch}
+.lede{color:var(--muted);max-width:50ch;margin:0 0 28px}
+.grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;align-items:start}
+.col{display:flex;flex-direction:column;gap:18px;min-width:0}
+.card{background:var(--surface);border-radius:22px;padding:22px;box-shadow:0 8px 28px rgba(0,0,0,.3);min-width:0}
+h2{font-size:18px;margin:0 0 4px;letter-spacing:-.01em}
+.sub{color:var(--muted);font-size:13.5px;margin:0 0 16px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.f{margin-bottom:16px;min-width:0}
+.f:last-child{margin-bottom:0}
+.row{display:flex;justify-content:space-between;gap:10px;font-weight:600;font-size:14px;margin-bottom:6px}
+.row output{font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums}
+input[type=number],select{width:100%;background:var(--field);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-weight:600}
+select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23A9BCCB' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:34px}
+input[type=range]{width:100%;accent-color:var(--accent);height:28px;margin:0}
+.go{width:100%;border:0;background:var(--accent);color:#0B1B30;font-weight:800;font-size:16px;padding:14px;border-radius:999px}
+.go:hover{filter:brightness(1.08)}
+.err{color:#FFB4A8;font-size:13.5px;min-height:20px;margin:10px 0 0}
+.res{background:var(--teal)}
+.res h2{font-size:15px;font-weight:600;opacity:.92;margin-bottom:14px}
+.gauge{display:flex;align-items:center;gap:20px}
+.ring{position:relative;width:132px;height:132px;flex:none}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:11;stroke-linecap:round}
+.ring .bg{stroke:#142D4E;opacity:.5}
+.ring .fg{stroke:#fff;stroke-dasharray:339.3;stroke-dashoffset:339.3;transition:stroke-dashoffset .6s ease}
+.ring b{position:absolute;inset:0;display:grid;place-content:center;text-align:center;font-size:42px;font-weight:800;line-height:1}
+.ring b span{font-size:12.5px;font-weight:600;opacity:.85;margin-top:4px}
+.verdict b{display:block;font-size:24px;letter-spacing:-.02em;line-height:1.15}
+.verdict span{display:block;opacity:.92;font-size:14px;margin-top:6px}
+.tips{margin:16px 0 0;padding:14px 0 0;border-top:1px solid rgba(255,255,255,.28);list-style:none;display:flex;flex-direction:column;gap:8px;font-size:14px}
+.tips li{padding-left:18px;position:relative}
+.tips li::before{content:"";position:absolute;left:0;top:.6em;width:8px;height:8px;border-radius:50%;background:#fff}
+.wait{opacity:.92;font-size:14.5px}
+.head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.link{background:none;border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:13px;font-weight:600;color:var(--muted)}
+.chart{position:relative;height:210px;margin-top:6px;padding-left:26px}
+.grid-l{position:absolute;left:26px;right:0;border-top:1px dashed var(--line)}
+.grid-l span{position:absolute;left:-26px;top:-9px;font-size:11.5px;color:var(--muted);width:20px;text-align:right}
+.bars{position:absolute;inset:0 0 28px 26px;display:flex;align-items:flex-end;gap:8px}
+.b{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;background:none;border:0;padding:0;position:relative}
+.b i{display:block;width:100%;max-width:44px;background:var(--soft);border-radius:8px 8px 3px 3px;opacity:.55;transition:height .5s ease,background .2s,opacity .2s}
+.b .v{font-size:12px;font-weight:700;margin-bottom:3px}
+.b .n{position:absolute;bottom:-24px;font-size:11.5px;color:var(--muted)}
+.b.last i,.b:hover i,.b:focus-visible i{background:var(--accent);opacity:1}
+.read{margin-top:14px;padding:10px 14px;border-radius:12px;background:var(--tint);font-size:13.5px;min-height:42px}
+.empty{color:var(--muted);font-size:14px;padding:30px 0;text-align:center}
+footer{color:var(--muted);font-size:12.5px;padding:22px 4px 8px;max-width:70ch}
+@media (max-width:860px){.grid{grid-template-columns:1fr}}
+@media (max-width:480px){.two{grid-template-columns:1fr}.gauge{flex-direction:column;align-items:flex-start}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="bar">
+    <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="16" fill="#247C83"/><path d="M20.5 7.5a9 9 0 1 0 4 12.8A7.5 7.5 0 0 1 20.5 7.5z" fill="#F1F4F5"/></svg>
+    <span>Somnia <small>Understand Your Sleep</small></span>
+  </header>
+  <h1>Understand your sleep.</h1>
+  <p class="lede">Tell Somnia a little about yourself, press Predict, and see the sleep quality it estimates. Every result is recorded in the graph so you can compare.</p>
+
+  <div class="grid">
+    <div class="col">
+      <section class="card" aria-labelledby="h1a">
+        <h2 id="h1a">Personal details</h2><p class="sub">Tell us a little about yourself.</p>
+        <div class="two">
+          <div class="f"><label class="row" for="age">Age</label><input type="number" id="age" min="18" max="100" step="1" value="25" inputmode="numeric"></div>
+          <div class="f"><label class="row" for="bmi">Body weight category</label>
+            <select id="bmi"><option>Normal</option><option>Overweight</option><option>Obese</option></select></div>
+        </div>
+        <div class="f"><label class="row" for="occ">Occupation</label>
+          <select id="occ"><option>Accountant</option><option selected>Doctor</option><option>Engineer</option><option>Lawyer</option><option>Manager</option><option>Nurse</option><option>Sales Representative</option><option>Salesperson</option><option>Scientist</option><option>Software Engineer</option><option>Teacher</option><option>Other</option></select></div>
+      </section>
+      <section class="card" aria-labelledby="h2a">
+        <h2 id="h2a">Sleep and lifestyle</h2><p class="sub">Enter your daily sleep and activity details.</p>
+        <div class="two">
+          <div class="f"><label class="row" for="dur">Sleep duration (hours)</label><input type="number" id="dur" min="1" max="16" step="0.1" value="7" inputmode="decimal"></div>
+          <div class="f"><label class="row" for="steps">Daily steps</label><input type="number" id="steps" min="0" max="60000" step="500" value="6000" inputmode="numeric"></div>
+        </div>
+        <div class="two">
+          <div class="f"><div class="row"><label for="stress">Stress level</label><output id="o-stress">5</output></div><input type="range" id="stress" min="1" max="10" step="1" value="5"></div>
+          <div class="f"><div class="row"><label for="act">Physical activity</label><output id="o-act">50</output></div><input type="range" id="act" min="0" max="120" step="5" value="50"></div>
+        </div>
+      </section>
+      <button class="go" id="go" type="button">Predict sleep quality</button>
+      <p class="err" id="err" role="alert"></p>
+    </div>
+
+    <div class="col">
+      <section class="card res" aria-live="polite">
+        <h2>Your predicted sleep quality</h2>
+        <p class="wait" id="wait">Fill in your details and press Predict to see your result.</p>
+        <div id="out" hidden>
+          <div class="gauge">
+            <div class="ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="bg" cx="60" cy="60" r="54"/><circle class="fg" id="fg" cx="60" cy="60" r="54"/></svg><b><span id="sc">0</span><span>out of 10</span></b></div>
+            <div class="verdict"><b id="vt"></b><span id="vs"></span></div>
+          </div>
+          <ul class="tips" id="tips"></ul>
+        </div>
+      </section>
+      <section class="card">
+        <div class="head"><div><h2>Recorded results</h2><p class="sub" style="margin-bottom:10px">Each prediction is added here. Hover or tap a bar for details.</p></div><button class="link" id="clear" type="button" hidden>Clear</button></div>
+        <div id="empty" class="empty">No results yet. Your first prediction will appear here.</div>
+        <div id="chart" class="chart" hidden></div>
+        <div class="read" id="read" hidden aria-live="polite"></div>
+      </section>
+    </div>
+  </div>
+  <footer>Somnia estimates sleep quality from patterns in survey data. It is a student project, not medical advice. If you are worried about your sleep, talk to a doctor.</footer>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+/* Final Decision Tree exported from sleep_quality_final_model.pkl.
+   Node = [feature index, threshold, left, right] (go left when value <= threshold) or a score.
+   Features: 0 Sleep Duration, 1 Stress Level, 2 Occupation_Doctor, 3 BMI Category_Normal, 4 Daily Steps, 5 Age, 6 Physical Activity Level */
+const T=[1,6.5,[0,7.95,[3,0.5,[0,6.35,6,[0,7.5,7,8]],[2,0.5,[5,47.0,8,7],7]],9],[5,51.5,[4,4900.0,[4,3750.0,[4,3250.0,4,6],5],[0,5.85,4,6]],7]];
+const predict=x=>{let n=T;while(Array.isArray(n))n=x[n[0]]<=n[1]?n[2]:n[3];return n};
+const V={4:['Needs attention','Your answers look like nights that leave people tired.'],5:['Needs attention','Your answers look like nights that leave people tired.'],6:['Fair','Decent sleep, with room to feel more rested.'],7:['Good','Your answers point to fairly restful sleep.'],8:['Very good','Your answers look like the habits of well-rested people.'],9:['Excellent','Your answers match the best-rated sleepers.']};
+['stress','act'].forEach(k=>$('#'+k).addEventListener('input',e=>$('#o-'+k).textContent=e.target.value));
+let R=[];try{R=JSON.parse(localStorage.getItem('somnia-results')||'[]')}catch(e){}
+const save=()=>{try{localStorage.setItem('somnia-results',JSON.stringify(R))}catch(e){}};
+const fmt=n=>(+n).toLocaleString('en-IN');
+function tips(v){const t=[];
+ if(v.dur<7)t.push('Aim for 7 to 8 hours. Even 30 more minutes can help.');
+ if(v.stress>=7)t.push('High stress shows up strongly in sleep scores. A short wind-down routine may help.');
+ if(v.steps<5000||v.act<30)t.push('A bit more movement during the day often goes with better sleep.');
+ return t.length?t.slice(0,2):['Your habits look balanced. Keep your routine steady.']}
+function chart(){
+ const has=R.length>0;$('#empty').hidden=has;$('#chart').hidden=!has;$('#read').hidden=!has;$('#clear').hidden=!has;if(!has)return;
+ const el=$('#chart');
+ el.innerHTML=[0,5,10].map(g=>`<div class="grid-l" style="bottom:${28+g/10*(210-28)}px"><span>${g}</span></div>`).join('')+
+ '<div class="bars">'+R.map((r,i)=>`<button type="button" class="b${i===R.length-1?' last':''}" aria-label="Result ${r.n}: ${r.s} out of 10"><span class="v">${r.s}</span><i></i><span class="n">${r.n}</span></button>`).join('')+'</div>';
+ const bs=[...el.querySelectorAll('.b')],say=i=>{const r=R[i];bs.forEach((b,j)=>b.classList.toggle('last',j===i));
+  $('#read').textContent='Result '+r.n+': '+r.s+' out of 10. '+r.occ+', age '+r.age+', '+r.bmi+' weight, '+(+r.dur).toFixed(1)+' h sleep, '+fmt(r.steps)+' steps, stress '+r.stress+', activity '+r.act+' min.'};
+ bs.forEach((b,i)=>{b.onmouseenter=b.onfocus=b.onclick=()=>say(i)});
+ requestAnimationFrame(()=>requestAnimationFrame(()=>bs.forEach((b,i)=>b.querySelector('i').style.height=R[i].s/10*100*.86+'%')));
+ say(R.length-1)}
+$('#go').onclick=()=>{
+ const v={age:+$('#age').value,dur:+$('#dur').value,steps:+$('#steps').value,stress:+$('#stress').value,act:+$('#act').value,occ:$('#occ').value,bmi:$('#bmi').value},err=$('#err');
+ if(!$('#age').value||v.age<18||v.age>100){err.textContent='Please enter an age between 18 and 100.';return}
+ if(!$('#dur').value||v.dur<1||v.dur>16){err.textContent='Please enter sleep duration between 1 and 16 hours.';return}
+ if(!$('#steps').value||v.steps<0||v.steps>60000){err.textContent='Please enter daily steps between 0 and 60,000.';return}
+ err.textContent='';
+ const s=predict([v.dur,v.stress,v.occ==='Doctor'?1:0,v.bmi==='Normal'?1:0,v.steps,v.age,v.act]);
+ $('#wait').hidden=true;$('#out').hidden=false;
+ $('#sc').textContent=s;$('#fg').style.strokeDashoffset=339.3*(1-s/10);
+ $('#vt').textContent=V[s][0];$('#vs').textContent=V[s][1];
+ $('#tips').innerHTML=tips(v).map(t=>`<li>${t}</li>`).join('');
+ const n=(R.length?R[R.length-1].n:0)+1;R.push({n,s,...v});if(R.length>12)R.shift();save();chart()};
+$('#clear').onclick=()=>{R=[];save();chart()};
+chart();
+</script>
+</body>
+</html>
